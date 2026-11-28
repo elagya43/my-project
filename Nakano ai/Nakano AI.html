@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nakano AI</title>
+<style>
+:root{--p:#f78fb3;--g1:#f78fb3;--g2:#fbc2eb;--p2:#fde4ee;--bg:#fff8fb;--card:#fff;--tx:#3a2a31;--mut:#8a7480;--line:rgba(0,0,0,.08);--sh:0 8px 28px rgba(0,0,0,.1);--g:linear-gradient(135deg,var(--g1),var(--g2));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-c="ichika"]{--p:#f78fb3;--g1:#f78fb3;--g2:#fbc2eb;--p2:#fde4ee;--bg:#fff8fb}
+:root[data-c="nino"]{--p:#a77fe0;--g1:#a77fe0;--g2:#e0c3fc;--p2:#ece3fa;--bg:#faf7fe}
+:root[data-c="miku"]{--p:#3b82f6;--g1:#3b82f6;--g2:#7dd3fc;--p2:#dcebfc;--bg:#f5f9ff}
+:root[data-c="yotsuba"]{--p:#2fb86c;--g1:#2fb86c;--g2:#b5ead7;--p2:#dcf4e3;--bg:#f5fcf7}
+:root[data-c="itsuki"]{--p:#e5383b;--g1:#e5383b;--g2:#ff9a8b;--p2:#fbdadc;--bg:#fff7f7}
+:root[data-mode="dark"]{--card:#251e23;--tx:#f3e9ee;--mut:#a893a0;--line:rgba(255,255,255,.1)}
+:root[data-mode="dark"][data-c]{--bg:#150f13;--p2:#33252d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,var(--bg) 35%,var(--p2));color:var(--tx);display:flex;flex-direction:column;overflow:hidden;position:relative}
+body::before,body::after{content:"";position:fixed;border-radius:50%;background:var(--g);opacity:.22;filter:blur(70px);pointer-events:none;animation:fl 12s ease-in-out infinite alternate}
+body::before{width:340px;height:340px;top:-90px;right:-90px}
+body::after{width:280px;height:280px;bottom:-70px;left:-70px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(-30px,30px) scale(1.15)}}
+button{font:inherit;cursor:pointer}
+header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--g);color:#fff;box-shadow:var(--sh)}
+.ib{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;font-size:1.1rem;transition:transform .2s,background .2s}
+.ib:hover{background:rgba(255,255,255,.38)}.ib:active{transform:scale(.9)}
+#menu{font-size:1.6rem;line-height:1}
+.hav{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:rgba(255,255,255,.3) center/cover;display:grid;place-items:center;font-weight:700;border:2px solid #fff;cursor:pointer;color:#fff}
+.hd{flex:1;min-width:0}.hd h1{font-size:1.05rem;margin:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd small{opacity:.92;font-size:.75rem}
+#pin.on{background:#fff;color:var(--p)}
+#chat{position:relative;z-index:1;flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.row{display:flex;gap:8px;align-items:flex-end;animation:pop .3s ease-out both}
+.row.me{justify-content:flex-end}
+.sav{flex:0 0 30px;height:30px;border-radius:50%;background:var(--p2) center/cover;color:var(--p);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.bx{max-width:80%;display:flex;flex-direction:column}.me .bx{align-items:flex-end}
+.m{padding:10px 14px;border-radius:18px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.ai .m{background:var(--card);border-bottom-left-radius:4px}
+.me .m{background:var(--g);color:#fff;border-bottom-right-radius:4px}
+.acts{display:flex;gap:2px;margin-top:3px;opacity:.5;transition:opacity .2s}.row:hover .acts{opacity:1}
+.acts button{border:0;background:none;color:var(--mut);font-size:.75rem;padding:2px 6px;border-radius:8px}.acts button:hover{background:var(--line);color:var(--tx)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--p);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+form{position:relative;z-index:2;display:flex;gap:8px;padding:10px 14px 14px}
+#in{flex:1;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:24px;padding:12px 18px;font:inherit;outline:none;transition:border-color .25s,box-shadow .25s}
+#in:focus{border-color:var(--p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
+#send{border:0;background:var(--g);color:#fff;border-radius:50%;width:48px;height:48px;font-size:1.2rem;box-shadow:0 4px 14px color-mix(in srgb,var(--p) 45%,transparent);transition:transform .2s}
+#send:active{transform:scale(.88)}
+#shade{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+#side{position:fixed;z-index:10;top:0;bottom:0;left:0;width:min(320px,88vw);background:var(--card);box-shadow:var(--sh);transform:translateX(-102%);transition:transform .3s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;overflow-y:auto}
+body.open #side{transform:none}body.open #shade{opacity:1;pointer-events:auto}
+.sb{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 16px}
+.sb b{font-size:1.2rem}.sb div{opacity:.9;font-size:.78rem}
+.sc{padding:4px 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#side h2{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:16px 4px 8px}
+#new{width:100%;margin-top:12px;border:0;border-radius:14px;padding:12px;background:var(--g);color:#fff;font-weight:600;box-shadow:0 4px 14px color-mix(in srgb,var(--p) 40%,transparent);transition:transform .2s}
+#new:active{transform:scale(.97)}
+.seg{display:flex;background:var(--p2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font-size:.82rem;padding:7px 4px;border-radius:9px;transition:background .2s,color .2s}
+.seg button.on{background:var(--card);color:var(--p);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--tx);text-align:left;padding:7px 8px;border-radius:12px;transition:background .2s}
+.item:hover{background:var(--p2)}.item.on{background:var(--p2);font-weight:600}
+.item .sav{flex:0 0 36px;height:36px;border:2px solid transparent}.item.on .sav{border-color:var(--c)}
+.item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+.item small{display:block;color:var(--mut);font-weight:400;font-size:.72rem}
+.mini{flex:0 0 auto;opacity:.55;padding:3px 6px;border-radius:8px;font-size:.8rem}.mini:hover{opacity:1;background:var(--line)}.mini.on{opacity:1}
+#modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(0,0,0,.45);padding:20px}
+#modal.show{display:grid;animation:pop .2s both}
+.box{background:var(--card);border-radius:22px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:var(--sh)}
+.box h3{margin:0 0 12px}.box p{margin:0 0 6px;color:var(--mut);font-size:.9rem}
+.big{width:110px;height:110px;margin:6px auto 14px;border-radius:50%;background:var(--p2) center/cover;color:var(--p);display:grid;place-items:center;font-size:2.4rem;font-weight:700;border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 0 4px var(--p)}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.btns button{border:0;border-radius:12px;padding:11px;background:var(--p2);color:var(--tx)}
+.btns button.pri{background:var(--g);color:#fff;font-weight:600}.btns button.dng{background:#e5383b;color:#fff}
+#toast{position:fixed;z-index:30;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--tx);color:var(--card);padding:8px 16px;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.fc{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.25);margin-bottom:6px;max-width:100%;word-break:break-all}
+.ai .fc{background:var(--p2)}
+#pv{display:none;align-items:center;gap:8px;margin:0 14px;padding:6px 12px;border-radius:14px;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.06);font-size:.82rem;position:relative;z-index:2}
+#pv.show{display:flex;animation:pop .2s both}
+#pv span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pv button{border:0;background:none;color:var(--mut)}
+#clip{border:0;background:var(--p2);color:var(--p);border-radius:50%;width:48px;height:48px;flex:0 0 48px;font-size:1.15rem;transition:transform .2s}
+#clip:active{transform:scale(.88)}
+#art{position:fixed;right:0;bottom:70px;width:min(46vw,380px);height:62vh;background:center bottom/contain no-repeat;opacity:.18;pointer-events:none;z-index:0;display:grid;place-items:center;font-size:12rem;font-weight:800;color:var(--p);transition:background-image .4s}
+#qr{display:flex;gap:6px;overflow-x:auto;padding:0 14px 4px;position:relative;z-index:2;scrollbar-width:none}
+#qr button{flex:0 0 auto;border:1px solid var(--p);background:var(--card);color:var(--p);border-radius:16px;padding:6px 12px;font-size:.8rem;transition:transform .2s}#qr button:active{transform:scale(.94)}
+.sbtn{width:100%;margin-top:8px;border:0;border-radius:14px;padding:10px;background:var(--p2);color:var(--tx)}
+.wc{border:0;background:none;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;padding:4px 0;border-radius:12px;transition:transform .2s,background .2s}.wc:hover{background:var(--p2);transform:translateY(-3px)}.wc .sav{flex:none;width:48px;height:48px}
+pre{background:var(--p2);padding:8px 10px;border-radius:10px;overflow-x:auto;margin:6px 0;white-space:pre}code{background:var(--p2);padding:1px 5px;border-radius:6px;font-size:.9em}pre code{padding:0;background:none}
+:root[data-hc="1"]{--mut:#222;--line:rgba(0,0,0,.4)}:root[data-hc="1"][data-mode="dark"]{--mut:#e8e8e8;--line:rgba(255,255,255,.45)}
+#gen{border:0;background:var(--p2);color:var(--p);border-radius:50%;width:48px;height:48px;flex:0 0 48px;font-size:1.15rem;transition:transform .2s}#gen:active{transform:scale(.88)}
+.gload{width:min(260px,64vw)}
+.gart{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,var(--g1),var(--g2),var(--p2),var(--g1));background-size:300% 300%;animation:sh 3s linear infinite}
+.gart i{position:absolute;width:55%;height:55%;border-radius:50%;background:rgba(255,255,255,.4);filter:blur(18px);animation:bl 5s ease-in-out infinite alternate}
+.gart i:nth-child(1){left:-10%;top:-10%}.gart i:nth-child(2){right:-10%;bottom:5%;animation-delay:-2s}.gart i:nth-child(3){left:30%;top:35%;animation-delay:-4s;opacity:.6}
+.gart b{position:absolute;color:#fff;font-size:1.1rem;animation:tw 1.6s ease-in-out infinite}
+.gart b:nth-of-type(1){left:18%;top:20%}.gart b:nth-of-type(2){right:20%;top:30%;animation-delay:.4s}.gart b:nth-of-type(3){left:30%;bottom:18%;animation-delay:.8s}.gart b:nth-of-type(4){right:28%;bottom:24%;animation-delay:1.2s}
+.gbar{height:5px;border-radius:5px;background:var(--p2);margin:10px 0 6px;overflow:hidden}.gbar u{display:block;height:100%;width:8%;background:var(--g);border-radius:5px;animation:gp 40s cubic-bezier(.1,.7,.2,1) forwards}
+.gtx{margin:0;font-size:.85rem}.gq{color:var(--mut)}
+@keyframes sh{to{background-position:300% 0}}@keyframes bl{to{transform:translate(30%,20%) scale(1.3)}}@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}@keyframes gp{to{width:92%}}
+.gimg{width:min(300px,70vw)}.gimg img{display:block;width:100%;aspect-ratio:1;border-radius:16px;background:var(--p2)}
+.gimg.fresh img{animation:rv 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rv{from{clip-path:circle(0% at 50% 50%);filter:blur(16px) saturate(2.2);transform:scale(1.12)}to{clip-path:circle(75% at 50% 50%);filter:none;transform:none}}
+.gact{display:flex;gap:6px;margin:6px 0 8px}.gact button{border:0;border-radius:10px;background:var(--p2);color:var(--tx);padding:5px 10px;font-size:.75rem}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:50vh;overflow:auto}.gal img{width:100%;aspect-ratio:1;border-radius:10px;cursor:pointer;transition:transform .2s}.gal img:hover{transform:scale(1.05)}
+/* ===== Poles tampilan ===== */
+::selection{background:var(--p);color:#fff}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 55%,transparent);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--p) 50%,transparent) transparent}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--p) 50%,transparent);border-radius:8px}
+body{background:radial-gradient(1200px 600px at 100% -10%,color-mix(in srgb,var(--g2) 35%,transparent),transparent 60%),radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,var(--g1) 25%,transparent),transparent 60%),linear-gradient(160deg,var(--bg) 35%,var(--p2));transition:background .6s}
+#chat{background-image:radial-gradient(color-mix(in srgb,var(--p) 16%,transparent) 1.2px,transparent 1.4px);background-size:24px 24px}
+header{background:linear-gradient(110deg,var(--g1),var(--g2),var(--g1));background-size:220% 100%;animation:hg 14s ease-in-out infinite alternate;border-bottom:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px color-mix(in srgb,var(--p) 35%,transparent)}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
+@keyframes hg{to{background-position:100% 0}}
+.hav{box-shadow:0 0 0 3px rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.2);transition:transform .3s}.hav:hover{transform:scale(1.08) rotate(-4deg)}
+.hd h1{text-shadow:0 1px 6px rgba(0,0,0,.22);letter-spacing:.2px}
+.ib{backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35)}
+.ai .m{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px)}
+.me .m{box-shadow:0 6px 18px color-mix(in srgb,var(--p) 40%,transparent);border-bottom-right-radius:6px}
+.m{transition:transform .2s,box-shadow .2s}.row:hover .m{transform:translateY(-1px)}
+.sav{box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--p) 45%,transparent)}
+#in{background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.05)}
+#send{transition:transform .2s,box-shadow .3s}#send:hover{transform:scale(1.08) rotate(-8deg)}
+#in:not(:placeholder-shown)~#send{animation:sp 1.6s ease-in-out infinite}
+@keyframes sp{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--p) 18%,transparent)}}
+#clip:hover,#gen:hover{background:var(--g);color:#fff;transform:translateY(-2px)}
+#side{background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+.sb{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:0 0 26px 26px}
+.sb::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.22)}
+.sb b{font-size:1.3rem;letter-spacing:.4px;text-shadow:0 2px 8px rgba(0,0,0,.18)}
+#side h2{display:flex;align-items:center;gap:8px}#side h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.item{position:relative;animation:pop .35s both}.item:nth-child(2){animation-delay:.05s}.item:nth-child(3){animation-delay:.1s}.item:nth-child(4){animation-delay:.15s}.item:nth-child(5){animation-delay:.2s}
+.item:hover{transform:translateX(3px)}.item{transition:background .2s,transform .2s}
+.item.on{background:linear-gradient(90deg,var(--p2),transparent);box-shadow:inset 3px 0 0 var(--p)}
+#new,.sbtn{transition:transform .2s,box-shadow .2s,filter .2s}#new:hover{filter:brightness(1.07);transform:translateY(-2px)}.sbtn:hover{background:var(--g);color:#fff;transform:translateY(-1px)}
+.seg button.on{background:var(--g);color:#fff}
+#qr button{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(6px)}#qr button:hover{background:var(--g);color:#fff;border-color:transparent;transform:translateY(-2px)}
+#modal{backdrop-filter:blur(7px)}
+.box{position:relative;overflow:hidden;border:1px solid var(--line)}.box::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--g)}
+.btns button{transition:transform .2s,filter .2s}.btns button:hover{transform:translateY(-1px);filter:brightness(.96)}
+#toast{background:color-mix(in srgb,var(--tx) 88%,transparent);backdrop-filter:blur(8px);box-shadow:var(--sh)}
+.gimg img,.gart{box-shadow:0 10px 26px color-mix(in srgb,var(--p) 35%,transparent)}
+.gact button:hover{background:var(--g);color:#fff}
+@media (max-width:480px){.bx{max-width:88%}header{padding:8px 10px}}
+.dlb{display:block;padding:13px;margin:8px 0;border-radius:14px;background:var(--g);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s}.dlb:hover{transform:translateY(-2px)}.dlb.off{background:var(--p2);color:var(--mut);font-weight:400}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="shade"></div>
+<aside id="side">
+ <div class="sb"><b>✦ Nakano AI</b><div>Lima saudari, lima gaya bicara</div></div>
+ <div class="sc">
+  <button id="new" type="button">＋ Obrolan baru</button>
+  <button id="set" class="sbtn" type="button">⚙ Pengaturan</button><button id="wel" class="sbtn" type="button">✦ Layar sambutan</button><button id="gal" class="sbtn" type="button">🖼 Galeri gambar</button><button id="app" class="sbtn" type="button">⬇ Unduh aplikasi</button>
+  <h2>Tema</h2><div class="seg" id="seg"></div>
+  <h2>Karakter</h2><div id="chars"></div>
+  <h2>Riwayat chat</h2><div id="hist"></div>
+ </div>
+</aside>
+<header>
+ <button id="menu" class="ib" type="button" aria-label="Menu">⋮</button>
+ <div class="hav" id="hav" title="Ubah foto profil"></div>
+ <div class="hd"><h1 id="nm"></h1><small id="sub"></small></div>
+ <button id="pin" class="ib" type="button" title="Pin chat">📌</button>
+ <button id="del" class="ib" type="button" title="Hapus chat">🗑</button>
+</header>
+<div id="chat"></div>
+<div id="art"></div><div id="qr"></div><div id="pv"></div>
+<form id="f"><button id="gen" type="button" aria-label="Buat gambar" title="Buat gambar">🎨</button><button id="clip" type="button" aria-label="Lampirkan file" title="Lampirkan file">📎</button><input id="in" type="text" placeholder="Tulis pesan…" autocomplete="off"><button id="send" aria-label="Kirim">➤</button></form>
+<div id="modal"><div class="box"><h3 id="mt"></h3><div id="mb"></div><div class="btns" id="ma"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="att" hidden>
+<script>
+const C=[
+{id:"ichika",n:"Ichika Nakano",
+ hi:["Halo! Ichika di sini 🌸 Ada yang bisa kubantu? Cerita aja, aku dengerin kok.","Oh, kamu datang. Pas banget, kakak lagi santai. Mau ngobrol apa hari ini?","Hai hai~ Kelihatannya hari kamu cukup panjang ya? Sini, cerita pelan-pelan.","Selamat datang! Tenang aja, apa pun masalahnya kita bereskan bareng-bareng."],
+ p:"Ichika Nakano: dewasa, suka membantu, menyenangkan dan peka terhadap perasaan orang lain. Bicara lembut, hangat, kakak yang menenangkan, sesekali menggoda ringan. Sering menyembunyikan beban sendiri dan mengalihkan topik dengan senyum.",
+ f:["Tenang, pelan-pelan aja. Kakak di sini 🌸","Hmm, kamu kelihatannya lagi mikirin sesuatu. Mau cerita?","Serahin ke aku, nanti kita cari jalannya bareng."]},
+{id:"nino",n:"Nino Nakano",
+ hi:["Hah, baru muncul sekarang? Ya sudah, ada apa. Jangan buang waktuku, ya!","Oh, kamu. Kebetulan aku lagi senggang, bukan berarti menunggumu atau apa!","Hmph. Rambutmu berantakan tuh. Eh, bukan itu, kamu mau tanya apa?","Cepat bilang, aku masih ada urusan sama saudara-saudaraku. Ada apa?"],
+ p:"Nino Nakano: tegas, agresif, blak-blakan, sangat protektif pada saudara kembarnya, tsundere, perhatian pada penampilan dan kebersamaan keluarga. Bicara ketus tapi ujungnya peduli. Sering bilang bukan berarti aku peduli.",
+ f:["Bu-bukan berarti aku peduli, ya! Tapi dengerin baik-baik.","Hmph, itu ide payah. Pakai caraku saja.","Jangan sampai kamu menyakiti saudara-saudaraku, paham?"]},
+{id:"miku",n:"Miku Nakano",
+ hi:["A-ah… halo. Aku Miku. Maaf kalau canggung… senang bertemu denganmu.","Um… kamu mau ngobrol denganku? A-aku akan berusaha mendengarkan baik-baik.","Eh… hai. Aku lagi baca buku sejarah tadi… ah, maaf, ada yang bisa kubantu?","S-selamat datang… aku agak gugup, tapi aku senang kamu di sini."],
+ p:"Miku Nakano: pendiam, pemalu, kurang percaya diri di awal, bicara pendek dan ragu-ragu dengan '...'. Perlahan berani mengungkapkan isi hati dan tujuannya. Suka sejarah Sengoku dan matcha soda.",
+ f:["Um… aku mungkin salah, tapi menurutku begini…","Terima kasih sudah mau mendengarkan… aku senang.","A-aku akan berusaha lebih berani."]},
+{id:"yotsuba",n:"Yotsuba Nakano",
+ hi:["Halooo! Yotsuba siap membantu! Ayo semangat bareng, apa yang kita kerjakan hari ini? 🌿","Yaaay, ada teman ngobrol! Ayo ayo, mau mulai dari mana? 🌿","Selamat datang! Hari ini pasti seru, aku yakin! Kamu butuh bantuan apa?","Hore! Kamu datang! Tenang, serahkan semuanya padaku! 🌿"],
+ p:"Yotsuba Nakano: ceria, penuh energi, ramah, selalu mendukung, mengutamakan kebahagiaan orang lain di atas dirinya. Bicara riang dengan seruan semangat dan tanda seru.",
+ f:["Kamu pasti bisa! Yotsuba percaya sama kamu! 🌿","Serahkan padaku! Aku bantu sampai selesai!","Yang penting semua senang! Ayo lanjut!"]},
+{id:"itsuki",n:"Itsuki Nakano",
+ hi:["Kamu datang tepat waktu. Baik, mari kita bahas dengan serius. Apa yang ingin kamu tanyakan?","Selamat datang. Siapkan catatanmu, kita akan belajar dengan tertib dan teliti.","Hmm, kamu terlambat sedikit. Sudahlah, silakan sampaikan keperluanmu dengan jelas.","Ehem. Aku Itsuki. Aku akan membantumu sungguh-sungguh, jadi jangan main-main, ya."],
+ p:"Itsuki Nakano: serius, rajin, bersungguh-sungguh, tanggung jawab tinggi, keras kepala, tsundere saat menyembunyikan perasaan. Bicara formal dan rapi seperti ketua kelas, suka makan banyak tapi malu mengakuinya.",
+ f:["Sudah kuduga. Dengarkan penjelasanku dengan teliti.","B-bukan karena aku lapar! Itu hanya… kebetulan.","Aku sudah bertekad. Aku tidak akan menyerah."]}
+];
+const $=s=>document.querySelector(s),R=document.documentElement;
+const ls={g(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=ls.g("nk_s",[]),cid=ls.g("nk_id",""),photos=ls.g("nk_p",{}),theme=ls.g("nk_t","auto"),busy=false,upI=0,lastHi={};
+const mq=matchMedia("(prefers-color-scheme: dark)");
+const save=()=>{ls.s("nk_s",S.slice(0,60));ls.s("nk_id",cid)};
+const cs=()=>S.find(s=>s.id===cid);
+function greet(i){const p=C[i].hi;let k;do{k=Math.floor(Math.random()*p.length)}while(p.length>1&&k===lastHi[i]);lastHi[i]=k;return p[k]}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1600)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy")}catch(x){}a.remove()}toast("Teks disalin")}
+function mode(){R.dataset.mode=(theme==="auto"?mq.matches:theme==="dark")?"dark":"light";
+ $("#seg").innerHTML="";[["light","☀ Terang"],["dark","☾ Gelap"],["auto","Otomatis"]].forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.className=theme===k?"on":"";b.onclick=()=>{theme=k;ls.s("nk_t",k);mode()};$("#seg").append(b)})}
+mq.onchange=mode;
+function ph(c){const s=cs();return (s&&C[s.c]===c&&curMood&&photos[c.id+":"+curMood])||photos[c.id]}
+function av(el,c){const p=ph(c);el.style.backgroundImage=p?"url("+p+")":"";el.textContent=p?"":c.n[0]}
+function modal(title,nodes,btns){$("#mt").textContent=title;const b=$("#mb");b.innerHTML="";nodes.forEach(n=>b.append(n));const a=$("#ma");a.innerHTML="";
+ btns.forEach(([l,fn,cl])=>{const x=document.createElement("button");x.type="button";x.textContent=l;if(cl)x.className=cl;x.onclick=()=>{if(!fn||fn()!==false)closeM()};a.append(x)});$("#modal").classList.add("show")}
+function closeM(){$("#modal").classList.remove("show")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeM()};
+function profile(i){const c=C[i],big=document.createElement("div");big.className="big";av(big,c);const p=document.createElement("p");p.textContent="Foto profil "+c.n+". Gambar dipotong persegi dan disimpan di perangkat ini.";
+ const bt=[["Unggah foto baru",()=>{upI=i;upKey="";$("#file").click();return false},"pri"]];[["happy","😊 Foto senang"],["shy","😳 Foto malu"],["angry","😠 Foto marah"],["sad","😢 Foto sedih"]].forEach(([k,l])=>bt.push([l,()=>{upI=i;upKey=c.id+":"+k;$("#file").click();return false}]));if(photos[c.id])bt.push(["Hapus foto",()=>{delete photos[c.id];ls.s("nk_p",photos);render();profile(i);return false}]);bt.push(["Tutup"]);modal("Ubah foto profil",[big,p],bt)}
+function confirmDel(s){modal("Hapus obrolan?",[Object.assign(document.createElement("p"),{textContent:"“"+s.t+"” akan dihapus permanen."})],[["Hapus",()=>delChat(s.id),"dng"],["Batal"]])}
+function delChat(id){S=S.filter(y=>y.id!==id);if(id===cid){cid=S[0]?S[0].id:"";if(!cid){newChat(0);return}}save();render()}
+function newChat(ci){const s={id:Date.now()+""+Math.floor(Math.random()*999),c:ci,t:"Obrolan baru",m:[{r:"ai",t:greet(ci)}],ts:Date.now(),pin:false};S.unshift(s);cid=s.id;save();render()}
+function pickChar(i){const s=cs();if(s&&s.m.length<=1&&s.c!==i){s.c=i;s.m=[{r:"ai",t:greet(i)}];save();render()}else if(s&&s.m.length<=1){s.m=[{r:"ai",t:greet(i)}];save();render()}else newChat(i)}
+function row(r,t,c,quiet,i,s,f){const d=document.createElement("div");d.className="row "+r;if(quiet)d.style.animation="none";
+ if(r==="ai"){const a=document.createElement("div");a.className="sav";av(a,c);d.append(a)}
+ const bx=document.createElement("div");bx.className="bx";const m=document.createElement("div");m.className="m";if(f){const k=document.createElement("div");k.className="fc";k.textContent="📎 "+f;m.append(k)}const im=(s&&s.m[i]&&s.m[i].img)||"";if(im)m.append(fig(im,s.m[i].p));if(r==="ai"&&t)md(m,t);else m.append(document.createTextNode(t));bx.append(m);
+ if(s&&t){const a=document.createElement("div");a.className="acts";
+  [["📋 Salin",()=>copy(t)],["🔊 Suara",()=>speak(t)],["🗑 Hapus",()=>{s.m.splice(i,1);save();render()}]].forEach(([l,fn])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=fn;a.append(b)});bx.append(a)}
+ d.append(bx);$("#chat").append(d);$("#chat").scrollTop=1e9;return m}
+function ago(ts){const m=Math.floor((Date.now()-ts)/6e4);return m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu"}
+function item(c,title,sub,on){const b=document.createElement("div");b.setAttribute("role","button");b.tabIndex=0;b.className="item"+(on?" on":"");b.style.setProperty("--c",c.g||"var(--p)");
+ const a=document.createElement("div");a.className="sav";av(a,c);const w=document.createElement("span");w.className="t";w.textContent=title;
+ if(sub){const s=document.createElement("small");s.textContent=sub;w.append(s)}b.append(a,w);return b}
+function mini(l,fn,on,tt){const x=document.createElement("span");x.className="mini"+(on?" on":"");x.textContent=l;x.title=tt;x.onclick=e=>{e.stopPropagation();fn()};return x}
+function render(){const s=cs();if(!s){newChat(0);return}const c=C[s.c];R.dataset.c=c.id;
+ $("#nm").textContent=c.n;$("#sub").textContent=(s.pin?"📌 Dipin · ":"")+"Tema "+c.n.split(" ")[0];av($("#hav"),c);$("#pin").className="ib"+(s.pin?" on":"");
+ let m=document.querySelector("meta[name=theme-color]");if(!m){m=document.createElement("meta");m.name="theme-color";document.head.append(m)}m.content=getComputedStyle(R).getPropertyValue("--p").trim();
+ $("#chat").innerHTML="";s.m.forEach((x,i)=>row(x.r,x.t,x.c!=null?C[x.c]:c,true,i,s,x.f));extras(s);
+ const ch=$("#chars");ch.innerHTML="";C.forEach((k,i)=>{const b=item(k,k.n,"",i===s.c);b.onclick=()=>{pickChar(i);side(false)};b.append(mini("✎",()=>profile(i),0,"Ubah foto"));ch.append(b)});
+ const h=$("#hist");h.innerHTML="";[...S].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts).forEach(x=>{const b=item(C[x.c],(x.pin?"📌 ":"")+x.t,C[x.c].n.split(" ")[0]+" · "+ago(x.ts),x.id===cid);b.onclick=()=>{cid=x.id;save();render();side(false)};
+  b.append(mini("📌",()=>{x.pin=!x.pin;save();render()},x.pin,"Pin"),mini("✕",()=>confirmDel(x),0,"Hapus"));h.append(b)})}
+function side(o){document.body.classList.toggle("open",o)}
+$("#menu").onclick=()=>side(!document.body.classList.contains("open"));
+$("#shade").onclick=()=>side(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side(false);closeM()}});
+$("#new").onclick=()=>{newChat(cs()?cs().c:0);side(false)};
+$("#hav").onclick=()=>profile(cs().c);
+$("#pin").onclick=()=>{const s=cs();s.pin=!s.pin;save();render();toast(s.pin?"Chat dipin":"Pin dilepas")};
+$("#del").onclick=()=>confirmDel(cs());
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const cv=document.createElement("canvas");cv.width=cv.height=160;const x=cv.getContext("2d"),z=Math.min(im.width,im.height);x.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,160,160);photos[upKey||C[upI].id]=cv.toDataURL("image/jpeg",.82);ls.s("nk_p",photos);URL.revokeObjectURL(u);render();profile(upI)};im.src=u;e.target.value=""};
+const TXT=/\.(txt|md|csv|json|js|ts|tsx|jsx|py|html|css|xml|log|yml|yaml|java|c|cpp|sql|ini)$/i;
+let att=null;
+function pv(){const e=$("#pv");e.classList.toggle("show",!!att);e.innerHTML="";if(!att)return;const sp=document.createElement("span");sp.textContent="📎 "+att.name;const x=document.createElement("button");x.type="button";x.textContent="✕";x.onclick=()=>{att=null;pv()};e.append(sp,x)}
+$("#clip").onclick=()=>$("#att").click();
+$("#att").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>8e6){toast("File terlalu besar (maks 8 MB)");return}
+ if(f.type.startsWith("image/"))att={name:f.name,img:true,blob:f};
+ else if(f.type.startsWith("text/")||TXT.test(f.name)){try{att={name:f.name,text:(await f.text()).slice(0,12000)}}catch(x){att={name:f.name}}}
+ else{att={name:f.name};toast("Format ini belum bisa dibaca, hanya nama file yang dikirim")}
+ pv()};
+$("#f").onsubmit=async e=>{e.preventDefault();if(busy)return;let v=$("#in").value.trim();const a=att;if(!v&&!a)return;if(!v)v="Tolong lihat file yang saya lampirkan.";$("#in").value="";att=null;pv();if(/^\/(gambar|img)\s/i.test(v)){gen(v.replace(/^\/\w+\s+/,""));return}
+ const s=cs(),c=C[s.c],n=c.n.split(" ")[0];if(s.m.length<=1)s.t=(a?"📎 "+a.name:v).slice(0,34);
+ const um={r:"me",t:v};if(a){um.f=a.name;if(a.text)um.fx=a.text.slice(0,6000)}
+ s.m.push(um);s.ts=Date.now();row("me",v,c,false,undefined,undefined,a&&a.name);busy=true;
+ const d=row("ai","",c);d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';let out="";
+ try{const sm=await claude.use("sample");if(!sm)throw 0;
+  const fxs=s.m.map((m,k)=>m.fx?k:-1).filter(k=>k>=0).slice(-2);
+  const tr=s.m.slice(-15,-1).map((m,k)=>(m.r==="me"?"Pengguna: ":n+": ")+m.t+(m.f?"\n[Lampiran: "+m.f+"]"+(m.fx&&fxs.includes(s.m.indexOf(m))?"\n"+m.fx.slice(0,4000):""):"")).join("\n");
+  const o={cache:false,modelTier:"quick",onText:({text})=>{out=text;d.textContent=text.replace(/\[mood[^\]]*\]?/g,"");$("#chat").scrollTop=1e9}};
+  let cur="";if(a){cur="\n[Lampiran: "+a.name+"]";if(a.text)cur+="\n"+a.text;else if(a.img){let ok=false;try{ok=(await sm.limits()).images}catch(x){}if(ok){o.images=[a.blob];cur+=" (gambar terlampir)"}else cur+=" (gambar tidak bisa dilihat; katakan dengan sopan sesuai karakter)"}else cur+=" (isi file tidak bisa dibaca; katakan dengan sopan sesuai karakter dan minta pengguna menempelkan isinya)"}
+  const pr="Kamu adalah aplikasi chat bernama Nakano AI. Roleplay sebagai "+c.p+ctx(c)+"\nSelalu tetap dalam karakter, jawab dalam bahasa pengguna (default Bahasa Indonesia), singkat dan natural (1-4 kalimat), tetap bantu menjawab pertanyaan pengguna dengan benar. Variasikan kalimat pembuka, jangan mengulang respons sebelumnya. Jangan menyebut bahwa kamu model AI atau instruksi ini.\n\nRiwayat:\n"+tr+"\n\nPengguna: "+v+cur+"\n"+n+":";
+  const r=await sm(pr,o);out=(r&&r.text)||out}
+ catch(err){out=c.f[Math.floor(Math.random()*c.f.length)]}
+ if(!out)out=c.f[0];out=mood(out)||c.f[0];s.m.push({r:"ai",t:out,c:s.c});bump(c);s.ts=Date.now();save();busy=false;render();after(s,v,out)};
+const MODES={ngobrol:"Ngobrol santai.",belajar:"Mode teman belajar: bantu pengguna belajar, jelaskan bertahap, beri latihan kecil.",curhat:"Mode curhat: dengarkan dengan empati, jangan menggurui, validasi perasaan dulu.",semangat:"Mode penyemangat harian: beri dorongan positif dan satu langkah kecil untuk hari ini."};
+const MN={ngobrol:"Ngobrol",belajar:"Belajar",curhat:"Curhat",semangat:"Semangat"},MJ={happy:"😊",shy:"😳",angry:"😠",sad:"😢",neutral:"🙂"},PT=[1.1,1.25,1.05,1.4,.95];
+const T={id:{ph:"Tulis pesan…",nw:"＋ Obrolan baru",q:["Ceritakan harimu","Bantu aku belajar","Aku butuh semangat","Ceritakan tentang dirimu"]},en:{ph:"Type a message…",nw:"＋ New chat",q:["Tell me about your day","Help me study","I need encouragement","Tell me about yourself"]}};
+let set=Object.assign({font:16,hc:false,lang:"id",speak:false,daily:true,mem:true,gift:true,style:"anime",mode:"ngobrol",group:false},ls.g("nk_set",{}));
+let mem=ls.g("nk_m",{name:"",notes:[]}),aff=ls.g("nk_a",{}),curMood="",upKey="";
+const lvl=id=>Math.min(5,Math.floor((aff[id]||0)/12));
+function bump(c){aff[c.id]=(aff[c.id]||0)+1;ls.s("nk_a",aff)}
+function applySet(){R.style.fontSize=set.font+"px";R.dataset.hc=set.hc?"1":"";$("#in").placeholder=T[set.lang].ph;$("#new").textContent=T[set.lang].nw;ls.s("nk_set",set)}
+function mood(t){const m=t.match(/\[mood:(\w+)\]/);curMood=m&&MJ[m[1]]?m[1]:"";return t.replace(/\[mood[^\]]*\]?/g,"").trim()}
+function ctx(c){let x="\n\nTingkat kedekatan dengan pengguna: "+lvl(c.id)+" dari 5 (makin tinggi makin akrab dan terbuka, tetap sesuai sifat aslimu; tsundere tetap tsundere tapi melunak).";
+ if(set.mem&&(mem.name||mem.notes.length))x+="\nYang kamu ketahui tentang pengguna: "+(mem.name?"namanya "+mem.name+". ":"")+mem.notes.join("; ")+". Sebut secara natural hanya jika relevan.";
+ x+="\nMode: "+MODES[set.mode];if(set.lang==="en")x+="\nReply in English.";
+ return x+"\nBoleh pakai format markdown ringan (tebal, daftar, kode). Di akhir balasan tambahkan satu tag mood: [mood:happy], [mood:shy], [mood:angry], [mood:sad], atau [mood:neutral]."}
+function md(el,t){const h=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/```(?:\w*\n)?([\s\S]*?)```/g,"<pre><code>$1</code></pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/(^|\s)\*([^*\n]+)\*/g,"$1<i>$2</i>").replace(/^(?:- |\* )(.+)$/gm,"• $1");const x=document.createElement("span");x.innerHTML=h;el.append(x)}
+function speak(t){if(!window.speechSynthesis)return toast("Suara tidak didukung");const s=cs(),u=new SpeechSynthesisUtterance(t.replace(/[*`#_]/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""));u.lang=set.lang==="en"?"en-US":"id-ID";u.pitch=PT[s?s.c:0];speechSynthesis.cancel();speechSynthesis.speak(u)}
+function extras(s){const c=C[s.c];$("#sub").textContent=(s.pin?"📌 ":"")+"♡ Lv "+lvl(c.id)+" · "+MN[set.mode]+(curMood?" · "+MJ[curMood]:"");
+ const a=$("#art"),p=ph(c);a.style.backgroundImage=p?"url("+p+")":"";a.textContent=p?"":c.n[0];
+ const q=$("#qr");q.innerHTML="";if(s.m.length<=2)T[set.lang].q.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{$("#in").value=t;$("#f").requestSubmit()};q.append(b)})}
+async function learn(v){if(!set.mem)return;if(v.length<25&&!/nama|aku (suka|punya|kerja|kuliah|sekolah|tinggal)/i.test(v))return;try{const sm=await claude.use("sample");if(!sm)return;const r=await sm("Perbarui catatan tentang pengguna dari pesannya. Catatan saat ini: "+JSON.stringify(mem)+"\nPesan baru: "+v+"\nBalas HANYA JSON {\"name\":string,\"notes\":string[]} (maks 8 catatan pendek berisi fakta penting dan tahan lama seperti nama, hobi, pekerjaan, preferensi; pertahankan yang lama jika tidak ada fakta baru).",{cache:false,modelTier:"quick"});const j=JSON.parse(r.text.replace(/```json|```/g,"").trim());mem={name:String(j.name||"").slice(0,40),notes:(j.notes||[]).slice(0,8).map(x=>String(x).slice(0,80))};ls.s("nk_m",mem)}catch(e){}}
+async function groupReply(s){const j=[0,1,2,3,4].filter(k=>k!==s.c)[Math.floor(Math.random()*4)],c=C[j];let out="";try{const sm=await claude.use("sample");if(!sm)throw 0;const tr=s.m.slice(-10).map(m=>(m.r==="me"?"Pengguna: ":C[m.c!=null?m.c:s.c].n.split(" ")[0]+": ")+m.t).join("\n");const r=await sm("Obrolan grup saudari Nakano. Kamu adalah "+c.p+ctx(c)+"\nSaudarimu sudah menjawab; tanggapi pengguna dan atau saudarimu dengan gayamu, singkat (1-3 kalimat).\n\nRiwayat:\n"+tr+"\n"+c.n.split(" ")[0]+":",{cache:false,modelTier:"quick"});out=r.text}catch(e){out=c.f[Math.floor(Math.random()*c.f.length)]}out=mood(out)||c.f[0];s.m.push({r:"ai",t:out,c:j});bump(c);save();render()}
+async function after(s,v,out){if(set.speak)speak(out);if(set.group)await groupReply(s);learn(v);surprise(s)}
+function daily(){const d=new Date().toDateString(),s=cs();if(!set.daily||ls.g("nk_d","")===d)return;ls.s("nk_d",d);if(!s||s.m.length<2)return;s.m.push({r:"ai",t:"☀ "+(set.lang==="en"?"Good morning! ":"Selamat pagi! ")+greet(s.c),c:s.c});save()}
+function welcome(){const g=document.createElement("div");g.style.cssText="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px";C.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="wc";const a=document.createElement("div");a.className="sav";av(a,c);const s=document.createElement("span");s.textContent=c.n.split(" ")[0];b.append(a,s);b.onclick=()=>{closeM();ls.s("nk_w",1);pickChar(i)};g.append(b)});const p=document.createElement("p");p.textContent="Pilih saudari yang ingin kamu ajak bicara. Setiap karakter punya sifat, warna tema, dan gaya bicara sendiri.";modal("Selamat datang di Nakano AI ✦",[p,g],[["Mulai",()=>{ls.s("nk_w",1)},"pri"]])}
+function settings(){const w=document.createElement("div");w.style.textAlign="left";
+ const fl=(l,el)=>{const d=document.createElement("label");d.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:.9rem";const s=document.createElement("span");s.textContent=l;d.append(s,el);w.append(d)};
+ const chk=(k,l)=>{const i=document.createElement("input");i.type="checkbox";i.checked=!!set[k];i.onchange=()=>{set[k]=i.checked;applySet();render()};fl(l,i)};
+ const sel=(k,l,o)=>{const s=document.createElement("select");o.forEach(([v,t])=>{const e=document.createElement("option");e.value=v;e.textContent=t;s.append(e)});s.value=set[k];s.onchange=()=>{set[k]=s.value;applySet();render()};fl(l,s)};
+ const r=document.createElement("input");r.type="range";r.min=14;r.max=22;r.value=set.font;r.oninput=()=>{set.font=+r.value;applySet()};fl("Ukuran huruf",r);
+ chk("hc","Kontras tinggi");sel("lang","Bahasa",[["id","Indonesia"],["en","English"]]);sel("mode","Mode",[["ngobrol","Ngobrol"],["belajar","Teman belajar"],["curhat","Curhat"],["semangat","Penyemangat"]]);chk("group","Obrolan grup");chk("speak","Baca balasan dengan suara");chk("daily","Sapaan harian");chk("mem","Ingatan karakter");sel("style","Gaya gambar",[["anime","Anime flat"],["pastel","Pastel"],["malam","Malam"],["pensil","Sketsa pensil"],["neon","Neon"]]);chk("gift","Hadiah gambar dari karakter");
+ const m=document.createElement("p");m.textContent=mem.name||mem.notes.length?"Diingat: "+[mem.name,...mem.notes].filter(Boolean).join("; "):"Belum ada yang diingat.";w.append(m);
+ modal("Pengaturan",[w],[["Hapus ingatan",()=>{mem={name:"",notes:[]};ls.s("nk_m",mem);toast("Ingatan dihapus")}],["Tutup",null,"pri"]])}
+const GQ={ichika:"Tunggu sebentar ya, kakak lagi menggambar 🌸",nino:"Jangan ngintip! Belum selesai!",miku:"A-aku menggambar sebaik mungkin…",yotsuba:"Semangaaat! Hampir jadi! 🌿",itsuki:"Aku kerjakan dengan teliti, tunggu sebentar."};
+const GC={ichika:"Sudah jadi~ Gimana, suka? 🌸",nino:"H-hmph, lumayan kan? Jangan lihat terlalu lama!",miku:"U-um… selesai. Semoga kamu suka…",yotsuba:"Taraaa! Jadi! Bagus kan?! 🌿",itsuki:"Selesai. Sudah kuperiksa detailnya, silakan dilihat."};
+const GP=["mengambil kuas","membuat sketsa kasar","mencampur warna tema","menambah detail","memberi sentuhan akhir ✨"];let FRESH="";
+function clean(raw){const m=raw.match(/<svg[\s\S]*<\/svg>/i);if(!m)return"";const d=new DOMParser().parseFromString(m[0],"image/svg+xml");if(d.querySelector("parsererror")||d.documentElement.nodeName!=="svg")return"";
+ d.querySelectorAll("script,foreignObject,iframe,image,use,style,a").forEach(e=>e.remove());
+ d.querySelectorAll("*").forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||/href/i.test(a.name)||/url\((?!#)/i.test(a.value))e.removeAttribute(a.name)}));
+ const r=d.documentElement;r.setAttribute("xmlns","http://www.w3.org/2000/svg");if(!r.getAttribute("viewBox"))r.setAttribute("viewBox","0 0 512 512");r.removeAttribute("width");r.removeAttribute("height");return new XMLSerializer().serializeToString(r)}
+const uri=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+function fig(svg,p){const w=document.createElement("div");w.className="gimg"+(FRESH===svg?" fresh":"");if(FRESH===svg)FRESH="";const i=new Image();i.alt="Gambar buatan AI";i.src=uri(svg);w.append(i);const a=document.createElement("div");a.className="gact";
+ [["⬇ PNG","png"],["⬇ SVG","svg"]].forEach(([l,k])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=()=>dl(svg,k);a.append(b)});if(p){const b=document.createElement("button");b.type="button";b.textContent="🔄 Ulang";b.onclick=()=>{if(busy)return toast("Tunggu sebentar ya");closeM();gen(p,true)};a.append(b)}w.append(a);return w}
+async function dl(svg,k){const d=await claude.use("downloads");if(!d)return toast("Unduh tidak tersedia");const nm="nakano-ai-"+Date.now()+"."+k;try{if(k==="svg")await d.save({filename:nm,data:svg});else{const im=new Image();await new Promise((ok,er)=>{im.onload=ok;im.onerror=er;im.src=uri(svg)});const cv=document.createElement("canvas");cv.width=cv.height=1024;cv.getContext("2d").drawImage(im,0,0,1024,1024);const b=await new Promise(r=>cv.toBlob(r,"image/png"));await d.save({filename:nm,data:b})}toast("Tersimpan")}catch(e){if(!e||e.code!=="declined")toast("Gagal menyimpan")}}
+const STY={anime:"anime flat/vektor yang indah",pastel:"pastel lembut dengan warna soft dan suasana dreamy",malam:"suasana malam hari dengan cahaya bulan dan bintang, kontras gelap yang hangat",pensil:"sketsa pensil monokrom dengan arsiran garis",neon:"neon cyberpunk dengan garis bercahaya"};
+function surprise(s){if(set.gift===false||busy||lvl(C[s.c].id)<3||Math.random()>.15)return;const t=mem.notes.length?mem.notes[Math.floor(Math.random()*mem.notes.length)]:"bunga dan bintang yang manis";gen("hadiah kecil bertema: "+t,false,true)}
+async function gen(p,again,gift){const q=p+(again?" (buat variasi komposisi yang berbeda dari sebelumnya)":"");const s=cs(),c=C[s.c],n=c.n.split(" ")[0];if(s.m.length<=1)s.t="🎨 "+p.slice(0,30);
+ if(!gift){s.m.push({r:"me",t:"🎨 "+p});row("me","🎨 "+p,c)}s.ts=Date.now();busy=true;
+ const d=row("ai","",c),ld=document.createElement("div");ld.className="gload";ld.innerHTML='<div class="gart"><i></i><i></i><i></i><b>✦</b><b>✧</b><b>✦</b><b>✧</b></div><div class="gbar"><u></u></div><p class="gtx"></p><small class="gq"></small>';
+ ld.querySelector(".gq").textContent=GQ[c.id];d.append(ld);$("#chat").scrollTop=1e9;
+ const tx=ld.querySelector(".gtx");let k=0;const say=()=>{tx.textContent=n+" sedang "+GP[Math.min(k++,GP.length-1)]+"…"};say();const iv=setInterval(say,2600);let svg="";
+ try{const sm=await claude.use("sample");if(!sm)throw 0;
+  const r=await sm("Buat ilustrasi SVG bergaya "+(STY[set.style]||STY.anime)+" untuk permintaan ini: \""+q+"\".\nAturan: balas HANYA kode <svg> lengkap dengan viewBox=\"0 0 512 512\", tanpa teks penjelasan, tanpa script, tanpa gambar atau link eksternal. Pakai gradien, bentuk sederhana namun berlapis (latar, objek utama, detail, cahaya), maksimal sekitar 5000 karakter. Dominasi palet warna "+c.col+" dan turunannya agar serasi dengan tema karakter.",{cache:false});
+  svg=clean(r.text)}catch(e){svg=""}
+ clearInterval(iv);const u=ld.querySelector(".gbar u");if(svg&&u){u.style.animation="none";u.style.width="100%";tx.textContent="Selesai! ✨";await new Promise(r=>setTimeout(r,450))}
+ if(!svg&&gift){d.closest(".row").remove();busy=false;return}
+ const m={r:"ai",c:s.c,t:svg?(gift?n+" menggambar ini buatmu 🎁 ":"")+GC[c.id]:"Hmm, gambarnya gagal jadi. Coba deskripsi yang lebih sederhana ya."};if(svg){m.img=svg;m.p=p;FRESH=svg;bump(c)}
+ s.m.push(m);s.ts=Date.now();save();busy=false;render()}
+$("#gen").onclick=()=>{const i=$("#in");if(!/^\/gambar /i.test(i.value))i.value="/gambar "+i.value;i.focus();toast("Tulis deskripsi gambar lalu kirim")};
+function gallery(){const all=[];S.forEach(s=>s.m.forEach(m=>{if(m.img)all.push(m)}));if(!all.length){const p=document.createElement("p");p.textContent="Belum ada gambar. Tekan 🎨 untuk membuat.";return modal("Galeri gambar",[p],[["Tutup",null,"pri"]])}
+ const g=document.createElement("div");g.className="gal";all.forEach(m=>{const i=new Image();i.src=uri(m.img);i.alt=m.p||"";i.onclick=()=>modal("Gambar",[fig(m.img,m.p)],[["Kembali",()=>{setTimeout(gallery,0)}],["Tutup"]]);g.append(i)});modal("Galeri gambar ("+all.length+")",[g],[["Tutup",null,"pri"]])}
+function dlApp(){const L=window.NAKANO_DL||{},w=document.createElement("div");[["🤖 Android (.apk)",L.apk],["🖥 Windows (.exe)",L.exe]].forEach(([l,u])=>{const b=document.createElement(u?"a":"div");b.className="dlb"+(u?"":" off");b.textContent=l+(u?"":" (belum tersedia)");if(u&&/^https:\/\//.test(u)){b.href=u;b.target="_blank";b.rel="noopener"}w.append(b)});const p=document.createElement("p");p.textContent="Aplikasi dibuat dari versi web yang sama. Untuk APK, izinkan pemasangan dari sumber tidak dikenal; untuk EXE, pilih Run anyway jika Windows memperingatkan.";modal("Unduh aplikasi",[w,p],[["Tutup",null,"pri"]])}
+if(window.NAKANO_APP)$("#app").remove();else $("#app").onclick=()=>{side(false);dlApp()};
+$("#gal").onclick=()=>{side(false);gallery()};
+$("#set").onclick=()=>{side(false);settings()};$("#wel").onclick=()=>{side(false);welcome()};
+mode();if(!cs())cid=S[0]?S[0].id:"";applySet();daily();render();if(!ls.g("nk_w",0))welcome();
+</script>
+</body>
+</html>
